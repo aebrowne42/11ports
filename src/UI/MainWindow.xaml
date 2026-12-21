@@ -1,0 +1,259 @@
+<Window x:Class="ElevenPorts.UI.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="11ports" Width="1160" Height="760" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style x:Key="Cell" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="Margin" Value="8,0"/></Style>
+    <Style x:Key="CellMuted" TargetType="TextBlock" BasedOn="{StaticResource Cell}"><Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/></Style>
+    <Style x:Key="Tone" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tone}" Value="Good"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tone}" Value="Warn"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tone}" Value="Bad"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Grid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+      <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="SelectionMode" Value="Single"/><Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="GridLinesVisibility" Value="None"/><Setter Property="CanUserReorderColumns" Value="False"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="RowHeight" Value="46"/>
+      <Setter Property="EnableRowVirtualization" Value="True"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="RowStyle"><Setter.Value>
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+          <Setter Property="Background" Value="Transparent"/>
+          <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/></Trigger>
+          </Style.Triggers>
+        </Style>
+      </Setter.Value></Setter>
+      <Setter Property="CellStyle"><Setter.Value>
+        <!-- Cells stay see-through: the theme paints selected ones in an accent colour that the text can't be read on. -->
+        <Style TargetType="DataGridCell">
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell"><Border Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter>
+        </Style>
+      </Setter.Value></Setter>
+    </Style>
+    <DataTemplate x:Key="TwoLines">
+      <StackPanel VerticalAlignment="Center" Margin="8,0">
+        <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <TextBlock Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Subtitle}"><Run Text="{Binding TagText, Mode=OneWay}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/><Run Text="{Binding Subtitle, Mode=OneWay}"/></TextBlock>
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="212"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+    <DockPanel Margin="8,16,4,12">
+      <StackPanel DockPanel.Dock="Bottom" Margin="10,8,8,0">
+        <CheckBox x:Name="WithWindows" Content="Start with Windows" Click="WithWindows_Click" ToolTip="Starts 11ports by the clock when you sign in, with the dev servers marked to start with it."/>
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Closing this window leaves 11ports and its servers running."/>
+      </StackPanel>
+      <ListBox x:Name="Nav" SelectionChanged="Nav_SelectionChanged" BorderThickness="0" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid Width="164" Height="26">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="2" Text="{Binding Badge}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <Grid Grid.Column="1" Margin="16,16,20,8">
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <!-- Overview -->
+      <DockPanel x:Name="PageOverview">
+        <TextBlock DockPanel.Dock="Top" Text="Overview" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" x:Name="Summary" Style="{StaticResource Muted}" FontSize="14" Margin="0,4,0,16" TextWrapping="Wrap"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock x:Name="AllGood" TextWrapping="Wrap" Margin="0,8"/>
+            <ItemsControl x:Name="FindingList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Card}">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" Margin="0,2,14,0" VerticalAlignment="Top">
+                        <TextBlock.Foreground><Binding Path="Brush"/></TextBlock.Foreground>
+                      </TextBlock>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Item.Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Item.Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" MaxHeight="50" TextTrimming="CharacterEllipsis" ToolTip="{Binding Item.Detail}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{Binding Item.ActionText}" Click="Finding_Act" MinWidth="76" Margin="0,0,8,0"/>
+                        <Button Content="This is fine" Click="Finding_Fine" ToolTip="Don't mention this again"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Dev servers -->
+      <DockPanel x:Name="PageServers">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button Content="Edit file" Click="EditFile_Click" Margin="0,0,8,0" ToolTip="Opens projects.json. Changes are picked up with Reload."/>
+            <Button Content="Reload" Click="Reload_Click" Margin="0,0,8,0"/>
+            <Button Content="Add dev server" Click="AddServer_Click" Style="{DynamicResource AccentButtonStyle}"/>
+          </StackPanel>
+          <StackPanel><TextBlock Text="Dev servers" Style="{StaticResource PageTitle}"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Started and watched by 11ports, without a window. Output goes to each server's log."/></StackPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock x:Name="NoServers" Text="No dev servers yet. Add one, or pick a running program on the Running page and choose Add to dev servers." TextWrapping="Wrap" Margin="0,8"/>
+            <ItemsControl x:Name="ServerList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Card}">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                      <StackPanel Margin="0,0,16,0">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15"/>
+                          <TextBlock Text="{Binding StatusText}" Style="{StaticResource Tone}" Margin="12,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{Binding ToggleText}" Click="Server_Toggle" MinWidth="70" IsEnabled="{Binding CanToggle}"/>
+                        <Button Content="Restart" Click="Server_Restart" Margin="8,0,0,0" IsEnabled="{Binding IsOn}"/>
+                        <Button Content="Open" Click="Server_Open" Margin="8,0,0,0" IsEnabled="{Binding HasUrl}"/>
+                        <Button Content="Log" Click="Server_Log" Margin="8,0,0,0"/>
+                        <Button Content="Edit" Click="Server_Edit" Margin="8,0,0,0"/>
+                      </StackPanel>
+                      <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0">
+                        <CheckBox Content="Restart if it stops" IsChecked="{Binding Keep, Mode=OneWay}" Click="Server_Keep" Margin="0,0,24,0"/>
+                        <CheckBox Content="Start with 11ports" IsChecked="{Binding Auto, Mode=OneWay}" Click="Server_Auto"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Running -->
+      <DockPanel x:Name="PageRunning">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <ComboBox x:Name="RunFilter" SelectedIndex="0" SelectionChanged="Filter_Changed" Width="226" Margin="0,0,8,0">
+              <ComboBoxItem Content="Dev tools and servers"/><ComboBoxItem Content="All programs"/><ComboBoxItem Content="Everything, with Windows"/>
+            </ComboBox>
+            <TextBlock Text="Search" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+            <TextBox x:Name="RunSearch" Width="200" TextChanged="Filter_Changed" ToolTip="Name, port, folder or command" AutomationProperties.Name="Search running"/>
+          </StackPanel>
+          <StackPanel><TextBlock Text="Running" Style="{StaticResource PageTitle}"/><TextBlock x:Name="RunNote" Style="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel>
+        </DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,8,0,0">
+          <Grid>
+            <TextBlock x:Name="RunHint" Style="{StaticResource Muted}" Text="Select a program to see where it came from."/>
+            <DockPanel x:Name="RunDetail">
+              <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" MinWidth="150">
+                <Button x:Name="RunOpen" Content="Open in browser" Click="Run_Open" HorizontalAlignment="Stretch"/>
+                <Button x:Name="RunFolder" Content="Open folder" Click="Run_Folder" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+                <Button x:Name="RunAdd" Content="Add to dev servers" Click="Run_Add" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="RunTitle" FontWeight="SemiBold"/>
+                <TextBlock x:Name="RunFacts" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,6"/>
+                <TextBox x:Name="RunCommand" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="72" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+              </StackPanel>
+            </DockPanel>
+          </Grid>
+        </Border>
+        <DataGrid x:Name="RunGrid" Style="{StaticResource Grid}" SelectionChanged="RunGrid_SelectionChanged">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Program" Width="3*" SortMemberPath="Title" CellTemplate="{StaticResource TwoLines}"/>
+            <DataGridTemplateColumn Header="Port" Width="130" SortMemberPath="PortSort"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding PortText}" ToolTip="{Binding PortTip}" Style="{StaticResource Tone}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Started by" Width="2*" SortMemberPath="StartedBy"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding StartedBy}" ToolTip="{Binding StartedBy}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Running for" Width="104" SortMemberPath="Started"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Age}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Memory" Width="84" SortMemberPath="Memory"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding MemoryText}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="CPU" Width="64" SortMemberPath="Cpu"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CpuText}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="84"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="Stop" Click="Run_Stop" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding CanStop, Converter={StaticResource Show}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <!-- Services -->
+      <DockPanel x:Name="PageServices">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <ComboBox x:Name="SvcFilter" SelectedIndex="0" SelectionChanged="Filter_Changed" Width="226" Margin="0,0,8,0">
+              <ComboBoxItem Content="Installed on top of Windows"/><ComboBoxItem Content="Running now"/><ComboBoxItem Content="All services"/>
+            </ComboBox>
+            <TextBlock Text="Search" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+            <TextBox x:Name="SvcSearch" Width="200" TextChanged="Filter_Changed" ToolTip="Name, description or program" AutomationProperties.Name="Search services"/>
+          </StackPanel>
+          <StackPanel><TextBlock Text="Services" Style="{StaticResource PageTitle}"/><TextBlock x:Name="SvcNote" Style="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel>
+        </DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,8,0,0">
+          <Grid>
+            <TextBlock x:Name="SvcHint" Style="{StaticResource Muted}" Text="Select a service to restart it or change when it starts."/>
+            <DockPanel x:Name="SvcDetail">
+              <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" MinWidth="180">
+                <TextBlock Text="Starts" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+                <ComboBox x:Name="SvcType" SelectionChanged="SvcType_Changed" AutomationProperties.Name="When the service starts"/>
+                <Button x:Name="SvcRestart" Content="Restart" Click="Svc_Restart" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="SvcTitle" FontWeight="SemiBold"/>
+                <TextBlock x:Name="SvcAbout" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,6" MaxHeight="52" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="SvcPath" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="52" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+              </StackPanel>
+            </DockPanel>
+          </Grid>
+        </Border>
+        <DataGrid x:Name="SvcGrid" Style="{StaticResource Grid}" SelectionChanged="SvcGrid_SelectionChanged">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Service" Width="3*" SortMemberPath="Title" CellTemplate="{StaticResource TwoLines}"/>
+            <DataGridTemplateColumn Header="Status" Width="104" SortMemberPath="State"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding State}" Style="{StaticResource Tone}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Starts" Width="152" SortMemberPath="StartType"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding StartType}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Port" Width="90" SortMemberPath="PortText"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding PortText}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="From" Width="160" SortMemberPath="From"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding From}" ToolTip="{Binding From}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="84"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="{Binding ToggleText}" Click="Svc_Toggle" IsEnabled="{Binding CanToggle}" VerticalAlignment="Center" HorizontalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <!-- Startup -->
+      <DockPanel x:Name="PageStartup">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <ComboBox x:Name="StartFilter" SelectedIndex="0" SelectionChanged="Filter_Changed" Width="226" Margin="0,0,8,0">
+              <ComboBoxItem Content="At sign-in or boot"/><ComboBoxItem Content="Also on a schedule"/><ComboBoxItem Content="Everything, with Windows"/>
+            </ComboBox>
+            <TextBlock Text="Search" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+            <TextBox x:Name="StartSearch" Width="160" TextChanged="Filter_Changed" ToolTip="Name or command" AutomationProperties.Name="Search startup" Margin="0,0,8,0"/>
+            <Button Content="Add" Click="AddStartup_Click" Style="{DynamicResource AccentButtonStyle}"/>
+          </StackPanel>
+          <StackPanel><TextBlock Text="Startup" Style="{StaticResource PageTitle}"/><TextBlock x:Name="StartNote" Style="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="8,8,0,0" TextWrapping="Wrap" Text="Turning something off is reversible and doesn't stop it now. Services that start with Windows are on the Services page."/>
+        <DataGrid x:Name="StartGrid" Style="{StaticResource Grid}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="On" Width="56" SortMemberPath="Enabled"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Click="Start_Toggle" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="0" AutomationProperties.Name="{Binding Title}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Name" Width="3*" SortMemberPath="Title" CellTemplate="{StaticResource TwoLines}"/>
+            <DataGridTemplateColumn Header="Starts" Width="150" SortMemberPath="When"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding When}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Set in" Width="180" SortMemberPath="Where"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Where}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Publisher" Width="140" SortMemberPath="Publisher"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Publisher}" ToolTip="{Binding Publisher}" Style="{StaticResource CellMuted}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="92"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="Remove" Click="Start_Remove" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding CanRemove, Converter={StaticResource Show}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <TextBlock Grid.Row="1" x:Name="StatusLine" Style="{StaticResource Muted}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+  </Grid>
+</Window>

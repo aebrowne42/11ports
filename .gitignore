@@ -1,0 +1,13 @@
+# Yours: which servers you run, and where. projects.json.example shows the form.
+/projects.json
+/state.json
+/known.json
+/logs
+/error.log
+*.json.tmp
+
+# Built
+/app
+/dist
+/src/bin
+/src/obj

@@ -1,0 +1,27 @@
+<Window x:Class="ElevenPorts.UI.ProjectDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dev server" Width="580" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="24,20">
+    <Grid.Resources><Style TargetType="Label"><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,12,0"/></Style></Grid.Resources>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+    <Label Content="_Folder" Target="{Binding ElementName=FolderBox}"/>
+    <DockPanel Grid.Column="1" Margin="0,4"><Button DockPanel.Dock="Right" Content="Browse" Click="Browse_Click" Margin="8,0,0,0"/><TextBox x:Name="FolderBox" LostFocus="Folder_Changed"/></DockPanel>
+    <Label Grid.Row="1" Content="_Name" Target="{Binding ElementName=NameBox}"/>
+    <TextBox Grid.Row="1" Grid.Column="1" x:Name="NameBox" Margin="0,4"/>
+    <Label Grid.Row="2" Content="_Command" Target="{Binding ElementName=CommandBox}"/>
+    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CommandBox" IsEditable="True" HorizontalAlignment="Stretch" Margin="0,4"/>
+    <Label Grid.Row="3" Content="_Port" Target="{Binding ElementName=PortBox}"/>
+    <TextBox Grid.Row="3" Grid.Column="1" x:Name="PortBox" Width="100" HorizontalAlignment="Left" Margin="0,4" ToolTip="Used to tell whether the server answers, and to refuse to start when the port is taken. Leave empty if it has none."/>
+    <Label Grid.Row="4" Content="_Address" Target="{Binding ElementName=UrlBox}"/>
+    <TextBox Grid.Row="4" Grid.Column="1" x:Name="UrlBox" Margin="0,4" ToolTip="What Open opens. Empty: localhost with the port."/>
+    <Label Grid.Row="5" Content="_Variables" Target="{Binding ElementName=EnvBox}" VerticalAlignment="Top" Margin="0,10,12,0"/>
+    <TextBox Grid.Row="5" Grid.Column="1" x:Name="EnvBox" AcceptsReturn="True" Height="84" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" Margin="0,4" ToolTip="One per line, like PORT=3000"/>
+    <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,8,0,0"><CheckBox x:Name="KeepBox" Content="Restart if it stops"/><CheckBox x:Name="AutoBox" Content="Start with 11ports"/></StackPanel>
+    <TextBlock Grid.Row="7" Grid.ColumnSpan="2" x:Name="Problem" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,8,0,0"/>
+    <DockPanel Grid.Row="8" Grid.ColumnSpan="2" Margin="0,16,0,0" LastChildFill="False">
+      <Button x:Name="RemoveButton" Content="Remove from list" Click="Remove_Click"/>
+      <Button DockPanel.Dock="Right" Content="Cancel" MinWidth="88" IsCancel="True" Margin="8,0,0,0"/>
+      <Button DockPanel.Dock="Right" Content="Save" MinWidth="88" IsDefault="True" Click="Save_Click" Style="{DynamicResource AccentButtonStyle}"/>
+    </DockPanel>
+  </Grid>
+</Window>

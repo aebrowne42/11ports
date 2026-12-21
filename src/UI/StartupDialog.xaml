@@ -1,0 +1,25 @@
+<Window x:Class="ElevenPorts.UI.StartupDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Start something by itself" Width="580" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="24,20">
+    <Grid>
+      <Grid.Resources><Style TargetType="Label"><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,12,0"/></Style></Grid.Resources>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <Label Content="_Command" Target="{Binding ElementName=CommandBox}"/>
+      <DockPanel Grid.Column="1" Margin="0,4"><Button DockPanel.Dock="Right" Content="Find program" Click="Find_Click" Margin="8,0,0,0"/><TextBox x:Name="CommandBox"/></DockPanel>
+      <Label Grid.Row="1" Content="_Folder" Target="{Binding ElementName=FolderBox}"/>
+      <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,4"><Button DockPanel.Dock="Right" Content="Browse" Click="Browse_Click" Margin="8,0,0,0"/><TextBox x:Name="FolderBox" ToolTip="Where the command runs. May be empty."/></DockPanel>
+      <Label Grid.Row="2" Content="_Name" Target="{Binding ElementName=NameBox}"/>
+      <TextBox Grid.Row="2" Grid.Column="1" x:Name="NameBox" Margin="0,4"/>
+    </Grid>
+    <TextBlock Text="When" FontWeight="SemiBold" Margin="0,16,0,4"/>
+    <RadioButton x:Name="Watched" IsChecked="True"><StackPanel><TextBlock Text="When I sign in, watched by 11ports"/><TextBlock Style="{StaticResource Muted}" Text="No window, output in a log, restarted if it stops. Best for servers and scripts."/></StackPanel></RadioButton>
+    <RadioButton x:Name="Alone"><StackPanel><TextBlock Text="When I sign in, on its own"/><TextBlock Style="{StaticResource Muted}" Text="Opens like you started it yourself. Best for programs with a window."/></StackPanel></RadioButton>
+    <RadioButton x:Name="AsAdmin"><StackPanel><TextBlock Text="When I sign in, as administrator"/><TextBlock Style="{StaticResource Muted}" Text="Runs with full rights and no window. Windows asks once, now."/></StackPanel></RadioButton>
+    <RadioButton x:Name="AtBoot"><StackPanel><TextBlock Text="When the PC starts, before anyone signs in"/><TextBlock Style="{StaticResource Muted}" Text="Runs under your account without a window, output in a log. Windows asks once, now." TextWrapping="Wrap"/></StackPanel></RadioButton>
+    <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,8,0,0"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="Add" MinWidth="88" IsDefault="True" Click="Add_Click" Style="{DynamicResource AccentButtonStyle}"/><Button Content="Cancel" MinWidth="88" IsCancel="True" Margin="8,0,0,0"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

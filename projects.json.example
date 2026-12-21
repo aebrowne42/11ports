@@ -1,0 +1,22 @@
+{
+  "projects": [
+    {
+      "name": "My website",
+      "folder": "C:\\code\\my-website",
+      "command": "npm run dev",
+      "env": { "PORT": "3000" },
+      "port": 3000,
+      "url": "http://localhost:3000",
+      "keepRunning": true,
+      "startWithTray": false
+    },
+    {
+      "name": "API in WSL",
+      "folder": "\\\\wsl.localhost\\Ubuntu\\home\\me\\api",
+      "command": "python3 -m http.server 8000",
+      "port": 8000,
+      "keepRunning": true,
+      "startWithTray": false
+    }
+  ]
+}
